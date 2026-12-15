@@ -195,6 +195,13 @@
 (function(){
   "use strict";
   var LS="cashdaily_v1";
+
+  /* AdMob config (set useTest=false for real ads at release) */
+  var ADMOB={useTest:true,rewardedTest:"ca-app-pub-3940256099942544/5224354917",bannerTest:"ca-app-pub-3940256099942544/6300978111",rewardedReal:"ca-app-pub-2190108022681115/9323901100",bannerReal:"ca-app-pub-2190108022681115/6096625047"};
+  function isNative(){return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());}
+  function admob(){return (window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob)||null;}
+  function rewardedId(){return ADMOB.useTest?ADMOB.rewardedTest:ADMOB.rewardedReal;}
+  function bannerId(){return ADMOB.useTest?ADMOB.bannerTest:ADMOB.bannerReal;}
   var todayStr=function(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();};
   var S=load();
   function load(){try{var o=JSON.parse(localStorage.getItem(LS));if(o&&typeof o==="object")return o;}catch(e){}
@@ -207,9 +214,11 @@
     clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show");},1800);}
 
   /* 광고 시믄 */
-  function playAd(cb){var ov=document.getElementById("adOv");var cd=document.getElementById("adCd");
+  function playAdSim(cb){var ov=document.getElementById("adOv");var cd=document.getElementById("adCd");
     var n=3;cd.textContent=n;ov.classList.add("show");
     var iv=setInterval(function(){n--;if(n<=0){clearInterval(iv);ov.classList.remove("show");cb();}else{cd.textContent=n;}},1000);}
+  function playAd(cb){var A=admob();if(isNative()&&A){A.prepareRewardVideoAd({adId:rewardedId(),isTesting:ADMOB.useTest}).then(function(){return A.showRewardVideoAd();}).then(function(){cb();}).catch(function(){playAdSim(cb);});}else{playAdSim(cb);}}
+  function initAds(){var A=admob();if(!(isNative()&&A))return;A.initialize({initializeForTesting:true}).then(function(){var ph=document.querySelector(".banner");if(ph)ph.style.display="none";return A.showBanner({adId:bannerId(),adSize:"BANNER",position:"BOTTOM_CENTER",margin:0,isTesting:ADMOB.useTest});}).catch(function(){});}
 
   /* ===== 운세 ===== */
   var ZODIAC=[["🐭","쥐"],["🐮","소"],["🐯","범"],["🐰","토끼"],["🐲","용"],["🐍","뱀"],
@@ -316,7 +325,7 @@
 
   /* init */
   renderPt();renderZodiac();renderFortuneBtn();renderStamps();renderAttBtn();
-  renderWheelLabels();renderSpinBtn();renderQuiz();
+  renderWheelLabels();renderSpinBtn();renderQuiz();initAds();
 })();
 </script>
 </body>
