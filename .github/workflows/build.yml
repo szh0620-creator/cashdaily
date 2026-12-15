@@ -32,6 +32,13 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
+      - name: Patch minSdk and inject AdMob App ID
+        run: |
+          sed -i 's/minSdkVersion = 22/minSdkVersion = 23/' android/variables.gradle || true
+          sed -i 's#</application>#    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-2190108022681115~1302115867"/>\n    </application>#' android/app/src/main/AndroidManifest.xml
+          echo "=== AndroidManifest meta-data ==="
+          grep -n "APPLICATION_ID" android/app/src/main/AndroidManifest.xml
+
       - name: Build debug APK
         run: |
           cd android
