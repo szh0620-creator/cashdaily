@@ -1,0 +1,8 @@
+{
+  "appId": "net.snseyes.cashdaily",
+  "appName": "캐시데일리",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  }
+}
