@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>캐시데일리 — 운세·출석·룰렛·퀴즈 리워드</title>
+<style>
+  :root{
+    --red:#0bb07b; --red2:#17c285; --gold:#f5b530; --gold2:#ffd166;
+    --ink:#2a2320; --sub:#8a8178; --line:#efe9e2; --bg:#fbf6ef; --card:#ffffff;
+    --ok:#2bb673; --shadow:0 6px 18px rgba(170,120,40,.12);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+  .app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:70px}
+
+  /* header */
+  .hdr{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;padding:16px 18px 20px;
+    border-radius:0 0 22px 22px;box-shadow:var(--shadow)}
+  .hdr-top{display:flex;align-items:center;justify-content:space-between}
+  .brand{font-size:20px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:6px}
+  .brand small{font-weight:600;font-size:11px;opacity:.85;background:rgba(255,255,255,.2);padding:2px 7px;border-radius:20px}
+  .wallet{margin-top:14px;background:rgba(255,255,255,.16);backdrop-filter:blur(4px);
+    border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between}
+  .wallet .lbl{font-size:12px;opacity:.9}
+  .wallet .pt{font-size:26px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:6px}
+  .btn-ex{background:#fff;color:var(--red);border:none;font-weight:800;font-size:13px;padding:9px 13px;border-radius:12px;box-shadow:0 3px 8px rgba(0,0,0,.12)}
+
+  /* section */
+  .sec{margin:16px 14px 0;background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+  .sec-h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;margin-bottom:4px}
+  .sec-h .ic{font-size:20px}
+  .sec-sub{font-size:12px;color:var(--sub);margin-bottom:12px}
+  .plus{margin-left:auto;font-size:12px;font-weight:800;color:var(--gold);background:#fff7e6;padding:3px 9px;border-radius:20px;border:1px solid #ffe6ad}
+
+  .btn{width:100%;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:800;color:#fff;
+    background:linear-gradient(135deg,var(--gold),var(--gold2));color:#6b4e00;box-shadow:0 4px 10px rgba(245,181,48,.35)}
+  .btn:active{transform:translateY(1px)}
+  .btn.red{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;box-shadow:0 4px 10px rgba(226,59,59,.3)}
+  .btn.done{background:#f1ede7;color:#b6aca2;box-shadow:none}
+  .btn[disabled]{opacity:1}
+
+  /* fortune */
+  .zodiac{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:12px}
+  .z{aspect-ratio:1;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:20px;
+    display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .z.on{border-color:var(--red);background:#fff2f1;box-shadow:0 0 0 2px #ffdedb inset}
+  .fortune-box{margin-top:12px;background:linear-gradient(135deg,#fff7e6,#fff);border:1px dashed var(--gold);
+    border-radius:14px;padding:14px;font-size:14px;display:none}
+  .fortune-box.show{display:block;animation:pop .3s ease}
+  .fortune-box .score{font-weight:800;color:var(--red);font-size:15px;margin-bottom:6px}
+  @keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+
+  /* attendance */
+  .stamps{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:12px}
+  .st{aspect-ratio:1;border-radius:12px;background:#f7f2ea;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:var(--sub);gap:1px}
+  .st b{font-size:11px}
+  .st.on{background:linear-gradient(135deg,#fff1cf,#ffe3a1);color:#8a5a00}
+  .st.on .ck{font-size:16px}
+
+  /* roulette */
+  .wheel-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .wheel{width:170px;height:170px;border-radius:50%;position:relative;transition:transform 3.4s cubic-bezier(.17,.67,.3,1);
+    background:conic-gradient(#ffd166 0 45deg,#17c285 45deg 90deg,#ffd166 90deg 135deg,#17c285 135deg 180deg,#ffd166 180deg 225deg,#17c285 225deg 270deg,#ffd166 270deg 315deg,#17c285 315deg 360deg);
+    box-shadow:0 6px 16px rgba(0,0,0,.15),0 0 0 6px #fff,0 0 0 8px var(--gold)}
+  .wheel .lab{position:absolute;inset:0}
+  .wheel .lab span{position:absolute;left:50%;top:9px;transform-origin:center 76px;transform:translateX(-50%);font-size:12px;font-weight:800;color:#6b4e00}
+  .pin{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:22px;z-index:2}
+  .wheel-center{position:absolute;inset:0;margin:auto;width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;font-size:18px}
+
+  /* quiz */
+  .q{font-size:14px;font-weight:700;margin-bottom:10px}
+  .opts{display:grid;gap:8px}
+  .opt{border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:14px;font-weight:600;background:#fff;text-align:left;cursor:pointer}
+  .opt.correct{border-color:var(--ok);background:#e9f9f1;color:#157a4c}
+  .opt.wrong{border-color:#e23b3b;background:#fdecec;color:#c23}
+  .opt[disabled]{opacity:.9}
+  .q-prog{font-size:11px;color:var(--sub);text-align:right;margin-bottom:8px}
+
+  /* bottom banner (광고 자리) */
+  .banner{position:fixed;left:0;right:0;bottom:0;max-width:440px;margin:0 auto;height:56px;background:#efe7db;
+    border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:#b3a894;font-size:12px;font-weight:700;gap:6px}
+
+  /* modal */
+  .ov{position:fixed;inset:0;background:rgba(20,12,6,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:24px}
+  .ov.show{display:flex}
+  .modal{background:#fff;border-radius:20px;padding:22px;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+  .modal h3{font-size:17px;margin-bottom:6px}
+  .modal p{font-size:13px;color:var(--sub);margin-bottom:16px}
+  .ad-sim{background:#111;color:#fff;border-radius:14px;padding:26px 14px;margin-bottom:14px}
+  .ad-sim .tag{font-size:10px;opacity:.6;letter-spacing:2px}
+  .ad-sim .big{font-size:30px;font-weight:800;margin:6px 0}
+  .ad-sim .cd{font-size:12px;opacity:.8}
+  .gift-list{display:grid;gap:10px;margin-bottom:8px;text-align:left}
+  .gift{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:10px}
+  .gift .emo{font-size:26px}
+  .gift .nm{font-weight:700;font-size:14px}
+  .gift .pr{font-size:12px;color:var(--sub)}
+  .gift button{margin-left:auto;border:none;background:var(--red);color:#fff;font-weight:800;font-size:12px;padding:8px 12px;border-radius:10px}
+  .gift button:disabled{background:#e3ddd4;color:#a79e92}
+  .mclose{margin-top:6px;background:none;border:none;color:var(--sub);font-size:13px;font-weight:700;padding:8px}
+  .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:#2a2320;color:#fff;
+    padding:11px 18px;border-radius:30px;font-size:13px;font-weight:700;opacity:0;transition:.3s;z-index:60;pointer-events:none;white-space:nowrap}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .foot{text-align:center;font-size:11px;color:#c3b9ab;padding:16px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr">
+    <div class="hdr-top">
+      <div class="brand">💵 캐시데일리 <small>데일리 리워드</small></div>
+    </div>
+    <div class="wallet">
+      <div>
+        <div class="lbl">내 포인트</div>
+        <div class="pt">💰 <span id="pt">0</span><span style="font-size:15px">P</span></div>
+      </div>
+      <button class="btn-ex" onclick="openGift()">기프티콘 교환</button>
+    </div>
+  </div>
+
+  <!-- 운세 -->
+  <div class="sec">
+    <div class="sec-h"><span class="ic">🔮</span>오늘의 운세<span class="plus">+50P</span></div>
+    <div class="sec-sub">띠를 고르고 오늘의 운세를 확인하세요 (하루 1회)</div>
+    <div class="zodiac" id="zodiac"></div>
+    <button class="btn" id="fortuneBtn" onclick="doFortune()">운세 보기 (광고 보고 +50P)</button>
+    <div class="fortune-box" id="fortuneBox"></div>
+  </div>
+
+  <!-- 출석 -->
+  <div class="sec">
+    <div class="sec-h"><span class="ic">✅</span>출석체크<span class="plus">+10P</span></div>
+    <div class="sec-sub">매일 출석하고 포인트 받기</div>
+    <div class="stamps" id="stamps"></div>
+    <button class="btn red" id="attBtn" onclick="doAttend()">오늘 출석하기</button>
+  </div>
+
+  <!-- 룰렛 -->
+  <div class="sec">
+    <div class="sec-h"><span class="ic">🎰</span>행운 룰렛<span class="plus">최대 +100P</span></div>
+    <div class="sec-sub">하루 1회 무료, 광고 보고 1회 더!</div>
+    <div class="wheel-wrap">
+      <div style="position:relative">
+        <div class="pin">🔻</div>
+        <div class="wheel" id="wheel">
+          <div class="lab" id="wlab"></div>
+          <div class="wheel-center">🎁</div>
+        </div>
+      </div>
+      <button class="btn" id="spinBtn" onclick="spin()" style="max-width:220px">룰렛 돌리기</button>
+    </div>
+  </div>
+
+  <!-- 퀴즈 -->
+  <div class="sec">
+    <div class="sec-h"><span class="ic">❓</span>오늘의 퀴즈<span class="plus">문제당 +20P</span></div>
+    <div class="sec-sub">상식 퀴즈 3문제 (하루 1회)</div>
+    <div id="quizArea"></div>
+  </div>
+
+  <div class="foot">※ 데모 프로토타입입니다. 포인트·광고는 시뮬레이션이며, 실제 앱에선 버즈빌/애드팝콘 리워드광고와 실결제 기프티콘으로 연동됩니다.</div>
+</div>
+
+<div class="banner">📢 <span>배너 광고 자리 (애드몹/애드핏)</span></div>
+
+<!-- 광고 모달 -->
+<div class="ov" id="adOv">
+  <div class="modal">
+    <h3>리워드 광고</h3>
+    <p>광고 시청 후 포인트가 지급됩니다</p>
+    <div class="ad-sim">
+      <div class="tag">ADVERTISEMENT</div>
+      <div class="big">🎬</div>
+      <div class="cd"><span id="adCd">3</span>초 후 지급</div>
+    </div>
+  </div>
+</div>
+
+<!-- 기프티콘 모달 -->
+<div class="ov" id="giftOv">
+  <div class="modal">
+    <h3>🎁 기프티콘 교환</h3>
+    <p>모은 포인트로 기프티콘을 받으세요</p>
+    <div class="gift-list" id="giftList"></div>
+    <button class="mclose" onclick="closeGift()">닫기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var LS="cashdaily_v1";
+  var todayStr=function(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();};
+  var S=load();
+  function load(){try{var o=JSON.parse(localStorage.getItem(LS));if(o&&typeof o==="object")return o;}catch(e){}
+    return {pt:0,zodiac:null,fortuneDate:"",attDate:"",attCount:0,spinDate:"",spinExtra:false,quizDate:"",quizIdx:0,quizScore:0};}
+  function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+  function addPt(n){S.pt+=n;save();renderPt();}
+  function renderPt(){document.getElementById("pt").textContent=S.pt.toLocaleString();}
+
+  function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
+    clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show");},1800);}
+
+  /* 광고 시믄 */
+  function playAd(cb){var ov=document.getElementById("adOv");var cd=document.getElementById("adCd");
+    var n=3;cd.textContent=n;ov.classList.add("show");
+    var iv=setInterval(function(){n--;if(n<=0){clearInterval(iv);ov.classList.remove("show");cb();}else{cd.textContent=n;}},1000);}
+
+  /* ===== 운세 ===== */
+  var ZODIAC=[["🐭","쥐"],["🐮","소"],["🐯","범"],["🐰","토끼"],["🐲","용"],["🐍","뱀"],
+    ["🐴","말"],["🐑","양"],["🐵","원숭이"],["🐔","닭"],["🐶","개"],["🐷","돼지"]];
+  var FORTUNES=[
+    "막혔던 일이 풀리는 날. 미뤄둔 연락을 먼저 해보면 좋은 소식이 와요.",
+    "작은 지출을 아끼면 큰 복이 됩니다. 오늘은 충동구매만 조심!",
+    "귀인이 찾아오는 날. 주변 사람의 조언에 귀를 기울이세요.",
+    "노력한 만큼 결과가 보이는 날. 자신감을 가지고 밀어붙이세요.",
+    "건강에 신경 쓸 때. 가볆운 산�,�이 오늘의 운을 끌어올립니다.",
+    "재물운이 상승. 뜻밖의 수입이나 할인 소식이 기다리고 있어요.",
+    "인간관계에서 오해가 풀리는 날. 솔직한 한마디 분위기를 바꿔요.",
+    "집중력이 좋은 날. 중요한 결정을 내리기에 딱 좋은 타이밍."];
+  function seededIdx(seedStr,mod){var h=0;for(var i=0;i<seedStr.length;i++){h=(h*31+seedStr.charCodeAt(i))>>>0;}return h%mod;}
+  function renderZodiac(){var el=document.getElementById("zodiac");el.innerHTML="";
+    ZODIAC.forEach(function(z,i){var d=document.createElement("div");d.className="z"+(S.zodiac===i?" on":"");
+      d.textContent=z[0];d.onclick=function(){S.zodiac=i;save();renderZodiac();};el.appendChild(d);});}
+  function showFortune(){var box=document.getElementById("fortuneBox");
+    var zi=S.zodiac==null?0:S.zodiac;var seed=todayStr()+"_"+zi;
+    var fi=seededIdx(seed,FORTUNES.length);var score=60+seededIdx(seed+"s",41);
+    box.innerHTML='<div class="score">'+ZODIAC[zi][1]+'띠 · 오늘 운세 점수 '+score+'점</div>'+FORTUNES[fi];
+    box.classList.add("show");}
+  function renderFortuneBtn(){var b=document.getElementById("fortuneBtn");
+    if(S.fortuneDate===todayStr()){b.className="btn done";b.textContent="오늘 운세 확인 완료 ✓";b.disabled=true;showFortune();}
+    else{b.className="btn";b.textContent="운세 보기 (광고 보고 +50P)";b.disabled=false;}}
+  window.doFortune=function(){
+    if(S.zodiac==null){toast("먼저 라를 골라주세요 🐯");return;}
+    if(S.fortuneDate===todayStr()){return;}
+    playAd(function(){S.fortuneDate=todayStr();save();showFortune();addPt(50);renderFortuneBtn();toast("운세 확인 완료! +50P 🎉");});
+  };
+
+  /* ===== 출석 ===== */
+  function renderStamps(){var el=document.getElementById("stamps");el.innerHTML="";
+    var rewards=[10,10,10,20,10,10,50];
+    for(var i=0;i<7;i++){var d=document.createElement("div");
+      var on=i<S.attCount;d.className="st"+(on?" on":"");
+      d.innerHTML=on?'<span class="ck">🪙</span><b>'+(i+1)+'일</b>':'<b>'+rewards[i]+'P</b><span>'+(i+1)+'일</span>';
+      el.appendChild(d);}}
+  function renderAttBtn(){var b=document.getElementById("attBtn");
+    if(S.attDate===todayStr()){b.className="btn done";b.textContent="오늘 출석 완료 ✓";b.disabled=true;}
+    else{b.className="btn red";b.textContent="오늘 출석하기 (+10P)";b.disabled=false;}}
+  window.doAttend=function(){if(S.attDate===todayStr())return;
+    var rewards=[10,10,10,20,10,10,50];var day=S.attCount%7;var rw=rewards[day];
+    S.attDate=todayStr();S.attCount++;save();addPt(rw);renderStamps();renderAttBtn();toast("출석 완료! +"+rw+"P 🪙");};
+
+  /* ===== 룰렛 ===== */
+  var SLICES=[50,10,100,20,80,10,30,10];
+  function renderWheelLabels(){var el=document.getElementById("wlab");el.innerHTML="";
+    SLICES.forEach(function(v,i){var s=document.createElement("span");s.textContent=v+"P";
+      s.style.transform="translateX(-50%) rotate("+(i*45+22.5)+"deg)";el.appendChild(s);});}
+  function spinAvail(){if(S.spinDate!==todayStr())return"free";if(!S.spinExtra)return"ad";return"no";}
+  function renderSpinBtn(){var b=document.getElementById("spinBtn");var a=spinAvail();
+    if(a==="free"){b.className="btn";b.textContent="룰렛 돌리기 (무료)";b.disabled=false;}
+    else if(a==="ad"){b.className="btn red";b.textContent="광고 보고 1번 더 돌리기";b.disabled=false;}
+    else{b.className="btn done";b.textContent="내일 다시 도전하세요 ✓";b.disabled=true;}}
+  var spinning=false,curRot=0;
+  function runSpin(){spinning=true;var idx=Math.floor(Math.random()*SLICES.length);
+    var target=360*5+(360-(idx*45+22.5));curRot+=target;
+    var w=document.getElementById("wheel");w.style.transform="rotate("+curRot+"deg)";
+    setTimeout(function(){spinning=false;var pv=SLICES[idx];addPt(pv);toast("축하합니다! +"+pv+"P 🎉");renderSpinBtn();},3500);}
+  window.spin=function(){if(spinning)return;var a=spinAvail();if(a==="no")return;
+    if(a==="free"){S.spinDate=todayStr();S.spinExtra=false;save();runSpin();}
+    else if(a==="ad"){playAd(function(){S.spinExtra=true;save();runSpin();});}};
+
+  /* ===== 퀴즈 ===== */
+  var QUIZ=[
+    {q:"세계에서 가장 높은 산은?",o:["에베레스트","한라산","후지산","킬리만자로"],a:0},
+    {q:"대한민국의 수도는?",o:["부산","서울","인천","대구"],a:1},
+    {q:"물의 화학 기호는?",o:["CO2","O2","H2O","NaCl"],a:2},
+    {q:"1년은 몇 일?",o:["360일","365일","370일","355일"],a:1},
+    {q:"무지개 색은 보통 몇 가지?",o:["5가지","6가지","7가지","8가지"],a:2},
+    {q:"태양계에서 가장 큰 행성은?",o:["지구","목성","화성","토성"],a:1}];
+  function todayQuiz(){var base=seededIdx(todayStr(),QUIZ.length);
+    return [QUIZ[base],QUIZ[(base+2)%QUIZ.length],QUIZ[(base+4)%QUIZ.length]];}
+  function renderQuiz(){var area=document.getElementById("quizArea");
+    if(S.quizDate!==todayStr()){S.quizDate=todayStr();S.quizIdx=0;S.quizScore=0;save();}
+    var qs=todayQuiz();
+    if(S.quizIdx>=3){area.innerHTML='<div class="btn done" style="cursor:default">오늘 퀴즈 완료 ✓ (+'+S.quizScore+'P 획득)</div>';return;}
+    var cur=qs[S.quizIdx];
+    var html='<div class="q-prog">'+(S.quizIdx+1)+' / 3</div><div class="q">'+cur.q+'</div><div class="opts">';
+    cur.o.forEach(function(op,i){html+='<button class="opt" data-i="'+i+'">'+op+'</button>';});
+    html+='</div>';area.innerHTML=html;
+    var opts=area.querySelectorAll(".opt");
+    opts.forEach(function(btn){btn.onclick=function(){
+      var i=+btn.getAttribute("data-i");var correct=cur.a;
+      opts.forEach(function(b){b.disabled=true;});
+      if(i===correct){btn.classList.add("correct");S.quizScore+=20;addPt(20);toast("정답! +20P ✅");}
+      else{btn.classList.add("wrong");opts[correct].classList.add("correct");toast("아쉬워요! 정답은 아래 표시 ❌");}
+      S.quizIdx++;save();
+      setTimeout(renderQuiz,1100);
+    };});}
+
+  /* ===== 기프티콘 ===== */
+  var GIFTS=[["☕","스타벅스 아메리카노",4500],["🏪","GS25 3천원권",3000],["🍔","맘스터치 싸이버거",5500],["🎬","CGV 영화관람권",11000],["🍗","BBQ 황금올리브",19000]];
+  window.openGift=function(){var el=document.getElementById("giftList");el.innerHTML="";
+    GIFTS.forEach(function(g){var able=S.pt>=g[2];
+      var row=document.createElement("div");row.className="gift";
+      row.innerHTML='<div class="emo">'+g[0]+'</div><div><div class="nm">'+g[1]+'</div><div class="pr">'+g[2].toLocaleString()+'P</div></div>';
+      var b=document.createElement("button");b.textContent=able?"교환":"부족";b.disabled=!able;
+      b.onclick=function(){if(S.pt<g[2])return;S.pt-=g[2];save();renderPt();closeGift();toast(g[1]+" 교환 완료! 🎁");};
+      row.appendChild(b);el.appendChild(row);});
+    document.getElementById("giftOv").classList.add("show");};
+  window.closeGift=function(){document.getElementById("giftOv").classList.remove("show");};
+
+  /* init */
+  renderPt();renderZodiac();renderFortuneBtn();renderStamps();renderAttBtn();
+  renderWheelLabels();renderSpinBtn();renderQuiz();
+})();
+</script>
+</body>
+</html>
